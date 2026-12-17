@@ -37,7 +37,7 @@ function LandingPage() {
           <a href="#trilhas">Trilhas</a>
           <a href="#comunidade">Comunidade</a>
         </nav>
-        <a className="nav-cta" href="#começar">Começar agora</a>
+        <a className="nav-cta" href="/register">Começar agora</a>
       </header>
 
       <main id="top">
@@ -129,7 +129,7 @@ function LandingPage() {
             <span className="kicker">Juntos chegamos mais longe</span>
             <h2>Pronto para construir o que vem depois?</h2>
           </div>
-          <a className="button light" href="#começar">Criar conta gratuita <span>→</span></a>
+          <a className="button light" href="/register">Criar conta gratuita <span>→</span></a>
         </section>
       </main>
 
