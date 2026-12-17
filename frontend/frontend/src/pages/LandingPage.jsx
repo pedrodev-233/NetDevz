@@ -36,6 +36,7 @@ function LandingPage() {
           <a href="#recursos">Recursos</a>
           <a href="#trilhas">Trilhas</a>
           <a href="#comunidade">Comunidade</a>
+          <a href="/login">Entrar</a>
         </nav>
         <a className="nav-cta" href="/register">Começar agora</a>
       </header>
