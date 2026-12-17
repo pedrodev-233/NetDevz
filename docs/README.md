@@ -1,0 +1,2 @@
+# NetDevz Connect, Build e Grow
+- A NetDevz é uma plataforma voltada para desenvolvedores, estudantes de programação e profissionais de tecnologia. O objetivo é conectar programadores, facilitar o networking, compartilhar conhecimentos e permitir que desenvolvedores encontrem pessoas para construir projetos juntos.
