@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 import './Register.css';
 
 function Register() {
@@ -27,26 +28,14 @@ function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8000/register/', {
+      const data = await api('/register/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Não foi possível criar sua conta.');
-      }
 
       setStatus('Conta criada com sucesso!');
-      try {
-        const profile = JSON.parse(localStorage.getItem('netdevz-profile')) || {};
-        localStorage.setItem('netdevz-profile', JSON.stringify({ ...profile, owner: form.username }));
-      } catch {
-        localStorage.setItem('netdevz-profile', JSON.stringify({ owner: form.username }));
-      }
       setForm({ username: '', email: '', password: '' });
-      navigate('/profile');
+      navigate('/login');
     } catch (requestError) {
       setError(requestError.message);
     } finally {

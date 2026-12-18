@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 import './Login.css';
 
 function Login() {
@@ -26,25 +27,12 @@ function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8000/auth/', {
+      const data = await api('/auth/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify(form),
       });
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Não foi possível entrar.');
-      }
 
       setStatus(data.message || 'Login realizado com sucesso!');
-      try {
-        const profile = JSON.parse(localStorage.getItem('netdevz-profile')) || {};
-        localStorage.setItem('netdevz-profile', JSON.stringify({ ...profile, owner: form.username }));
-      } catch {
-        localStorage.setItem('netdevz-profile', JSON.stringify({ owner: form.username }));
-      }
       navigate('/profile');
     } catch (requestError) {
       setError(requestError.message);

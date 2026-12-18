@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { api } from '../api';
 import './Profile.css';
 
 const LEVELS = {
@@ -17,24 +19,33 @@ const COUNTRIES = {
   al: 'Alemanha',
 };
 
-const DEFAULT_PROFILE = {
-  owner: 'alex_dev',
-  description: 'Desenvolvedor apaixonado por criar produtos úteis e colaborar com comunidades de tecnologia.',
-  level: 'jr',
-  country: 'br',
-};
-
-function getProfile() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('netdevz-profile'));
-    return saved ? { ...DEFAULT_PROFILE, ...saved } : DEFAULT_PROFILE;
-  } catch {
-    return DEFAULT_PROFILE;
-  }
-}
-
 function Profile() {
-  const profile = getProfile();
+  const [profile, setProfile] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+
+    api('/DashboardProfile/')
+      .then((data) => {
+        if (active) setProfile(data);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (error) {
+    return <p role="alert">{error}</p>;
+  }
+
+  if (!profile) {
+    return <p>Carregando perfil...</p>;
+  }
 
   return (
     <div className="profile-page">
@@ -73,5 +84,4 @@ function Profile() {
   );
 }
 
-export { DEFAULT_PROFILE, getProfile };
 export default Profile;

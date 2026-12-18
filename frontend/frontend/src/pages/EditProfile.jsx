@@ -1,7 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { DEFAULT_PROFILE, getProfile } from './Profile';
+import { api } from '../api';
 import './EditProfile.css';
+
+const DEFAULT_PROFILE = {
+  owner: '',
+  description: '',
+  level: 'es',
+  country: 'br',
+};
 
 const LEVELS = [
   ['es', 'Estagiário'],
@@ -21,18 +28,62 @@ const COUNTRIES = [
 
 function EditProfile() {
   const navigate = useNavigate();
-  const [form, setForm] = useState(() => getProfile() || DEFAULT_PROFILE);
+  const [form, setForm] = useState(DEFAULT_PROFILE);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    api('/DashboardProfile/')
+      .then((data) => {
+        if (active) setForm(data);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const updateField = (event) => {
     setSaved(false);
+    setError('');
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    localStorage.setItem('netdevz-profile', JSON.stringify(form));
-    setSaved(true);
+    setSaved(false);
+    setError('');
+    setLoading(true);
+
+    try {
+      const data = await api('/DashboardProfile/', {
+        method: 'POST',
+        body: JSON.stringify({
+          description: form.description,
+          level: form.level,
+          country: form.country,
+        }),
+      });
+
+      setForm((current) => ({
+        ...current,
+        description: data.description,
+        level: data.level,
+        country: data.country,
+        owner: data.owner,
+      }));
+      setSaved(true);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -81,11 +132,14 @@ function EditProfile() {
               {COUNTRIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
 
-            {saved && <div className="edit-profile-status" role="status">Alterações salvas localmente.</div>}
+            {error && <div className="edit-profile-status error" role="alert">{error}</div>}
+            {saved && <div className="edit-profile-status" role="status">Perfil atualizado com sucesso!</div>}
 
             <div className="edit-profile-actions">
               <button type="button" className="secondary" onClick={() => navigate('/profile')}>Cancelar</button>
-              <button type="submit" className="primary">Salvar alterações <span>→</span></button>
+              <button type="submit" className="primary" disabled={loading}>
+                {loading ? 'Salvando...' : 'Salvar alterações'} <span>→</span>
+              </button>
             </div>
           </form>
         </section>

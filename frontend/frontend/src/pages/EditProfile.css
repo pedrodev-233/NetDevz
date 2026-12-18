@@ -136,6 +136,11 @@
   font-size: 13px;
 }
 
+.edit-profile-status.error {
+  color: #991b1b;
+  background: #fef2f2;
+}
+
 .edit-profile-actions {
   display: flex;
   justify-content: flex-end;
@@ -162,6 +167,11 @@
   color: white;
   background: var(--blue);
   box-shadow: 0 12px 28px rgba(37, 99, 235, .24);
+}
+
+.edit-profile-actions .primary:disabled {
+  cursor: wait;
+  opacity: .75;
 }
 
 .edit-profile-actions .primary span {
