@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './Login.css';
 
 function Login() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     username: '',
     password: '',
@@ -37,6 +39,13 @@ function Login() {
       }
 
       setStatus(data.message || 'Login realizado com sucesso!');
+      try {
+        const profile = JSON.parse(localStorage.getItem('netdevz-profile')) || {};
+        localStorage.setItem('netdevz-profile', JSON.stringify({ ...profile, owner: form.username }));
+      } catch {
+        localStorage.setItem('netdevz-profile', JSON.stringify({ owner: form.username }));
+      }
+      navigate('/profile');
     } catch (requestError) {
       setError(requestError.message);
     } finally {

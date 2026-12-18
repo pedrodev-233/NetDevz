@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './Register.css';
 
 function Register() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     username: '',
     email: '',
@@ -37,7 +39,14 @@ function Register() {
       }
 
       setStatus('Conta criada com sucesso!');
+      try {
+        const profile = JSON.parse(localStorage.getItem('netdevz-profile')) || {};
+        localStorage.setItem('netdevz-profile', JSON.stringify({ ...profile, owner: form.username }));
+      } catch {
+        localStorage.setItem('netdevz-profile', JSON.stringify({ owner: form.username }));
+      }
       setForm({ username: '', email: '', password: '' });
+      navigate('/profile');
     } catch (requestError) {
       setError(requestError.message);
     } finally {
