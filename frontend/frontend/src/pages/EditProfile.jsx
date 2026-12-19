@@ -36,7 +36,7 @@ function EditProfile() {
   useEffect(() => {
     let active = true;
 
-    api('/DashboardProfile/')
+    api('/EditProfile/')
       .then((data) => {
         if (active) setForm(data);
       })
@@ -62,7 +62,7 @@ function EditProfile() {
     setLoading(true);
 
     try {
-      const data = await api('/DashboardProfile/', {
+      const data = await api('/EditProfile/', {
         method: 'POST',
         body: JSON.stringify({
           description: form.description,

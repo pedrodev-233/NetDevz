@@ -26,7 +26,7 @@ function Profile() {
   useEffect(() => {
     let active = true;
 
-    api('/DashboardProfile/')
+    api('/Profile/')
       .then((data) => {
         if (active) setProfile(data);
       })

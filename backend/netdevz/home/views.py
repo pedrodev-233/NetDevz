@@ -104,3 +104,18 @@ def EditProfile(request):
         'level': profile.level,
         'country': profile.country,
     })
+
+
+
+@csrf_exempt
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def Profile(request):
+    profile = ProfileDeveloper.objects.filter(owner=request.user).first()
+
+    return Response({
+        'owner': request.user.username,
+        'description': profile.description,
+        'level': profile.level,
+        'country': profile.country,
+    })
