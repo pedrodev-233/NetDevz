@@ -1,11 +1,15 @@
 from django.shortcuts import render
 from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.contrib.auth.models import User
+from .models import ProfileDeveloper
 from django.contrib.auth import authenticate, login
 from django.views.decorators.csrf import csrf_exempt
 
 # Create your views here.
+@csrf_exempt
 @api_view(['GET', 'POST'])
 def register_view(request):
     email = ''
@@ -30,9 +34,15 @@ def register_view(request):
             status=400
         )
 
-    User.objects.create_user(username=username, email=email, password=password)
+    user = User.objects.create_user(username=username, email=email, password=password)
+    ProfileDeveloper.objects.create(
+        owner=user,
+        description='',
+        level='es',
+        country='br',
+    )
 
-    return Response()
+    return Response({'message': 'Conta criada com sucesso!'})
 
 
 @csrf_exempt
@@ -59,3 +69,38 @@ def login_view(request):
             )
 
     return Response()
+
+
+@csrf_exempt
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def EditProfile(request):
+    profile = ProfileDeveloper.objects.filter(owner=request.user).first()
+    if profile is None:
+        profile = ProfileDeveloper.objects.create(
+            owner=request.user,
+            description='',
+            level='es',
+            country='br',
+        )
+
+    if request.method == 'POST':
+        profile.description = request.data.get('description', profile.description)
+        profile.level = request.data.get('level', profile.level)
+        profile.country = request.data.get('country', profile.country)
+        profile.save()
+
+        return Response({
+            'message': 'Perfil atualizado com sucesso!',
+            'owner': request.user.username,
+            'description': profile.description,
+            'level': profile.level,
+            'country': profile.country,
+        })
+
+    return Response({
+        'owner': request.user.username,
+        'description': profile.description,
+        'level': profile.level,
+        'country': profile.country,
+    })

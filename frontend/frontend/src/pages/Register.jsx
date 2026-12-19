@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 import './Register.css';
 
 function Register() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     username: '',
     email: '',
@@ -25,19 +28,14 @@ function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8000/register/', {
+      const data = await api('/register/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Não foi possível criar sua conta.');
-      }
 
       setStatus('Conta criada com sucesso!');
       setForm({ username: '', email: '', password: '' });
+      navigate('/login');
     } catch (requestError) {
       setError(requestError.message);
     } finally {

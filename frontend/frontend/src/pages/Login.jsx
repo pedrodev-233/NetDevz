@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 import './Login.css';
 
 function Login() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     username: '',
     password: '',
@@ -24,19 +27,13 @@ function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8000/auth/', {
+      const data = await api('/auth/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify(form),
       });
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Não foi possível entrar.');
-      }
 
       setStatus(data.message || 'Login realizado com sucesso!');
+      navigate('/profile');
     } catch (requestError) {
       setError(requestError.message);
     } finally {
